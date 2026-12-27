@@ -30,11 +30,19 @@ try {
     if ((Get-ScheduledTask VanguardPerformanceFix).Principal.UserId -notin 'SYSTEM', 'S-1-5-18') { throw 'A tarefa não roda como SYSTEM.' }
 
     # O processo começa depois do monitor.
-    $alvo = Start-Process $falso '--alvo' -PassThru -WindowStyle Hidden
+    $alvo = Start-Process $falso "--alvo" -PassThru -WindowStyle Hidden
+    Wait-Valores $alvo 1 "Normal"
+    $alvo.Kill(); $alvo.WaitForExit()
+    Invoke-App "--desinstalar"
+
+    # Prioridade original conhecida, a mesma classe do vgc.exe real, para conferir a restauração.
+    $alvo = Start-Process $falso "--alvo" -PassThru -WindowStyle Hidden
     $original = $alvo.ProcessorAffinity.ToInt64()
-    Wait-Valores $alvo 1 'Normal'
-    Invoke-App '--instalar', 'MegaForte'; Wait-Valores $alvo 1 'BelowNormal'
-    Invoke-App '--instalar', 'Padrao';    Wait-Valores $alvo 1 'Normal'
+    if ($original -eq 1) { throw "A máquina precisa de mais de um processador." }
+    $alvo.PriorityClass = "AboveNormal"
+    Invoke-App "--instalar", "MegaForte"; Wait-Valores $alvo 1 "BelowNormal"
+    Invoke-App "--instalar", "Forte";     Wait-Valores $alvo 1 "Normal"
+    Invoke-App "--instalar", "Padrao";    Wait-Valores $alvo 1 "AboveNormal"
 
     $monitor = Get-Process VanguardPerformanceFix
     $antes = $monitor.TotalProcessorTime; Start-Sleep 15; $monitor.Refresh()
@@ -42,7 +50,7 @@ try {
     Write-Host ("ok     monitor: {0:N3}% de um núcleo, {1:N1} MB privados" -f $uso, ($monitor.PrivateMemorySize64 / 1MB))
     if ($uso -gt 2) { throw 'O monitor consome CPU demais.' }
 
-    Invoke-App '--desinstalar'; Wait-Valores $alvo $original 'Normal'
+    Invoke-App '--desinstalar'; Wait-Valores $alvo $original "AboveNormal"
     if (Get-ScheduledTask VanguardPerformanceFix -ErrorAction SilentlyContinue) { throw 'A tarefa não foi removida.' }
     if (Test-Path $instalacao) { throw 'A pasta não foi removida.' }
     Write-Host 'ok     desinstalação limpa'
