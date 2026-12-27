@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Processador com o núcleo 0 aceso">
+  <g stroke="#D13639" stroke-width="12" stroke-linecap="round"><path d="M88 20v24M128 20v24M168 20v24M88 212v24M128 212v24M168 212v24M20 88h24M20 128h24M20 168h24M212 88h24M212 128h24M212 168h24"/></g>
+  <rect x="44" y="44" width="168" height="168" rx="28" fill="#121212" stroke="#D13639" stroke-width="10"/>
+  <rect x="74" y="74" width="48" height="48" rx="10" fill="#D13639"/>
+  <g fill="#5C5C5C"><rect x="134" y="74" width="48" height="48" rx="10"/><rect x="74" y="134" width="48" height="48" rx="10"/><rect x="134" y="134" width="48" height="48" rx="10"/></g>
+</svg>

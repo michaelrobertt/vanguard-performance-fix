@@ -1,0 +1,160 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Vanguard Performance Fix" Width="860" Height="500" ResizeMode="CanMinimize" WindowStyle="None"
+        WindowStartupLocation="CenterScreen" Background="#0A0A0A" Foreground="#F5F5F5" FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="40" ResizeBorderThickness="0" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+  <Window.Resources>
+    <SolidColorBrush x:Key="Vermelho" Color="#D13639"/>
+    <SolidColorBrush x:Key="Suave" Color="#A3A3A3"/>
+    <SolidColorBrush x:Key="Linha" Color="#262626"/>
+
+    <Style x:Key="Foco">
+      <Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+        <Border Margin="-3" CornerRadius="9" BorderThickness="2" BorderBrush="#F5F5F5"/>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Secao" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11"/><Setter Property="Foreground" Value="#8F8F8F"/>
+    </Style>
+    <Style x:Key="Barra" TargetType="Button">
+      <Setter Property="Width" Value="42"/><Setter Property="Height" Value="40"/><Setter Property="Foreground" Value="#A3A3A3"/>
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="13"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Foco}"/>
+      <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True">
+          <Setter TargetName="b" Property="Background" Value="#242424"/><Setter Property="Foreground" Value="#F5F5F5"/>
+        </Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Botao" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{StaticResource Foco}"/>
+      <Setter Property="Foreground" Value="#F5F5F5"/><Setter Property="Background" Value="#262626"/>
+      <Setter Property="BorderBrush" Value="#3D3D3D"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.87"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="b" Property="Opacity" Value="0.7"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="b" Property="Opacity" Value="0.45"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <!-- Linha com faixa lateral: usada nos modos e no status. -->
+    <Style x:Key="Modo" TargetType="RadioButton">
+      <Setter Property="Height" Value="50"/><Setter Property="Margin" Value="0,0,0,6"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#D4D4D4"/><Setter Property="FocusVisualStyle" Value="{StaticResource Foco}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="b" Background="#131313" BorderBrush="{StaticResource Linha}" BorderThickness="1" CornerRadius="7">
+          <Grid>
+            <Rectangle x:Name="faixa" Width="3" Margin="0,7" HorizontalAlignment="Left" Fill="#404040"/>
+            <StackPanel Margin="16,0,34,1" VerticalAlignment="Center">
+              <TextBlock Text="{TemplateBinding Content}" FontSize="13.5" FontWeight="SemiBold"/>
+              <TextBlock Text="{TemplateBinding Tag}" FontSize="11.5" Foreground="{StaticResource Suave}"/>
+            </StackPanel>
+            <TextBlock x:Name="marca" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#FF5A5F" Visibility="Hidden"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
+          </Grid>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="#454545"/></Trigger>
+          <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="b" Property="Background" Value="#1D1212"/><Setter TargetName="b" Property="BorderBrush" Value="#5A2224"/>
+            <Setter TargetName="faixa" Property="Fill" Value="{StaticResource Vermelho}"/><Setter TargetName="marca" Property="Visibility" Value="Visible"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+          </Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="LinhaStatus" TargetType="Border">
+      <Setter Property="Height" Value="34"/><Setter Property="Margin" Value="0,0,0,6"/><Setter Property="Background" Value="#131313"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Linha}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="7"/>
+    </Style>
+    <Style x:Key="Faixa" TargetType="Rectangle">
+      <Setter Property="Width" Value="3"/><Setter Property="Margin" Value="0,6"/><Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+    <Style x:Key="TextoStatus" TargetType="TextBlock">
+      <Setter Property="Margin" Value="16,0,34,1"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="12.5"/>
+    </Style>
+    <Style x:Key="Simbolo" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="11"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,14,0"/>
+    </Style>
+  </Window.Resources>
+
+  <Grid Background="#0A0A0A">
+    <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition/></Grid.RowDefinitions>
+    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="292"/></Grid.ColumnDefinitions>
+
+    <Border Grid.ColumnSpan="2" Background="#121212" BorderBrush="{StaticResource Linha}" BorderThickness="0,0,0,1">
+      <DockPanel LastChildFill="False">
+        <Viewbox Width="20" Height="20" Margin="14,0,11,0"><Canvas Width="256" Height="256">
+          <Path Stroke="#D13639" StrokeThickness="18" Data="M88,14V48M168,14V48M88,208V242M168,208V242M14,88H48M14,168H48M208,88H242M208,168H242"/>
+          <Path Stroke="#D13639" StrokeThickness="16" Fill="#121212" Data="M48,48H184L208,72V208H72L48,184Z"/>
+          <Path Fill="#D13639" Data="M76,76h46v46h-46z"/><Path Fill="#5C5C5C" Data="M134,76h46v46h-46z M76,134h46v46h-46z M134,134h46v46h-46z"/>
+        </Canvas></Viewbox>
+        <TextBlock x:Name="TituloBarra" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+        <Button x:Name="Fechar" DockPanel.Dock="Right" Style="{StaticResource Barra}" Content="&#xE8BB;" FontSize="10" AutomationProperties.Name="Fechar"/>
+        <Button x:Name="Minimizar" DockPanel.Dock="Right" Style="{StaticResource Barra}" Content="&#xE921;" FontSize="10" AutomationProperties.Name="Minimizar"/>
+        <Button x:Name="Ajuda" DockPanel.Dock="Right" Style="{StaticResource Barra}" Content="&#xE897;" ToolTip="Abrir a documentação" AutomationProperties.Name="Abrir a documentação"/>
+        <Button x:Name="Log" DockPanel.Dock="Right" Style="{StaticResource Barra}" Content="&#xE8A5;" ToolTip="Abrir o log" AutomationProperties.Name="Abrir o log"/>
+      </DockPanel>
+    </Border>
+
+    <!-- Área principal: a arte é o mapa dos processadores lógicos desta máquina. -->
+    <Grid Grid.Row="1" ClipToBounds="True">
+      <Grid.Background><LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+        <GradientStop Color="#0A0A0A" Offset="0.25"/><GradientStop Color="#2A1113" Offset="1"/>
+      </LinearGradientBrush></Grid.Background>
+      <UniformGrid x:Name="Nucleos" Width="430" Height="250" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,26,14,0" IsHitTestVisible="False">
+        <UniformGrid.LayoutTransform><SkewTransform AngleX="-14"/></UniformGrid.LayoutTransform>
+      </UniformGrid>
+      <Rectangle IsHitTestVisible="False"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#000A0A0A" Offset="0.12"/><GradientStop Color="#E60A0A0A" Offset="0.5"/><GradientStop Color="#FF0A0A0A" Offset="0.66"/>
+      </LinearGradientBrush></Rectangle.Fill></Rectangle>
+
+      <StackPanel VerticalAlignment="Bottom" Margin="30,0,30,22">
+        <TextBlock x:Name="Versao" FontSize="11.5" FontWeight="SemiBold" Foreground="#FF6B6F"/>
+        <TextBlock FontFamily="Bahnschrift, Segoe UI" FontStretch="Condensed" FontWeight="Bold" FontSize="50" LineHeight="48"
+                   LineStackingStrategy="BlockLineHeight" Margin="-2,8,0,0" AutomationProperties.Name="Vanguard Performance Fix">VANGUARD<LineBreak/>PERFORMANCE FIX</TextBlock>
+        <TextBlock Text="Mantém o vgc.exe em um só núcleo da CPU." FontSize="14.5" Foreground="#C9C9C9" Margin="0,8,0,20"/>
+        <DockPanel>
+          <Button x:Name="Principal" Style="{StaticResource Botao}" Width="196" Height="54" IsDefault="True">
+            <TextBlock x:Name="TextoPrincipal" FontFamily="Bahnschrift, Segoe UI" FontWeight="Bold" FontSize="19"/>
+          </Button>
+          <TextBlock x:Name="Mensagem" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5" LineHeight="18" Margin="18,0,0,0"
+                     AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+        <TextBlock Text="Projeto independente, sem vínculo com a Riot Games. Avalie os Termos de Serviço antes de usar." FontSize="11.5"
+                   Foreground="#8F8F8F" Margin="0,20,0,0"/>
+      </StackPanel>
+    </Grid>
+
+    <Border Grid.Row="1" Grid.Column="1" Background="#0D0D0D" BorderBrush="{StaticResource Linha}" BorderThickness="1,0,0,0" Padding="16,16,16,14">
+      <DockPanel LastChildFill="False">
+        <TextBlock x:Name="TituloModo" DockPanel.Dock="Top" Style="{StaticResource Secao}" Margin="0,0,0,9"/>
+        <RadioButton x:Name="Padrao" DockPanel.Dock="Top" Style="{StaticResource Modo}" Content="Padrão" Tag="Núcleo 0, prioridade original"/>
+        <RadioButton x:Name="Forte" DockPanel.Dock="Top" Style="{StaticResource Modo}" Content="Forte" Tag="Núcleo 0, prioridade Normal"/>
+        <RadioButton x:Name="MegaForte" DockPanel.Dock="Top" Style="{StaticResource Modo}" Content="Mega Forte" Tag="Núcleo 0, abaixo do Normal"/>
+        <TextBlock x:Name="TituloStatus" DockPanel.Dock="Top" Style="{StaticResource Secao}" Margin="0,12,0,9"/>
+        <Border DockPanel.Dock="Top" Style="{StaticResource LinhaStatus}"><Grid>
+          <Rectangle x:Name="FaixaProcesso" Style="{StaticResource Faixa}"/><TextBlock x:Name="TextoProcesso" Style="{StaticResource TextoStatus}"/>
+          <TextBlock x:Name="SimboloProcesso" Style="{StaticResource Simbolo}"/></Grid></Border>
+        <Border DockPanel.Dock="Top" Style="{StaticResource LinhaStatus}"><Grid>
+          <Rectangle x:Name="FaixaAjuste" Style="{StaticResource Faixa}"/><TextBlock x:Name="TextoAjuste" Style="{StaticResource TextoStatus}"/>
+          <TextBlock x:Name="SimboloAjuste" Style="{StaticResource Simbolo}"/></Grid></Border>
+        <Border DockPanel.Dock="Top" Style="{StaticResource LinhaStatus}"><Grid>
+          <Rectangle x:Name="FaixaPersistencia" Style="{StaticResource Faixa}"/><TextBlock x:Name="TextoPersistencia" Style="{StaticResource TextoStatus}"/>
+          <TextBlock x:Name="SimboloPersistencia" Style="{StaticResource Simbolo}"/></Grid></Border>
+        <Button x:Name="AplicarModo" DockPanel.Dock="Bottom" Style="{StaticResource Botao}" Height="38" Content="Aplicar modo" FontWeight="SemiBold"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

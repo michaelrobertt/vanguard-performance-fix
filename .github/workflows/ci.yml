@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar e rodar os testes
+        shell: powershell
+        run: .\build.ps1 -Testar
+      - name: Instalação real como SYSTEM, com um vgc.exe falso
+        shell: powershell
+        run: .\tests\integracao.ps1 -Exe "$PWD\dist\VanguardPerformanceFix.exe" -ExeTestes "$PWD\dist\Testes.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VanguardPerformanceFix
+          path: dist/VanguardPerformanceFix.exe
+  sdk:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar com o SDK do .NET
+        run: dotnet build src/VanguardPerformanceFix -c Release
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [testes, sdk]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: VanguardPerformanceFix
+      - name: Publicar com SHA-256
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $hash = (Get-FileHash VanguardPerformanceFix.exe -Algorithm SHA256).Hash
+          "$hash  VanguardPerformanceFix.exe" | Set-Content SHA256SUMS.txt
+          gh release create $env:GITHUB_REF_NAME VanguardPerformanceFix.exe SHA256SUMS.txt --title $env:GITHUB_REF_NAME --notes "SHA-256: ``$hash``"
